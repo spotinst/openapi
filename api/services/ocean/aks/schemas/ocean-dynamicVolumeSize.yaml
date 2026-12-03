@@ -1,0 +1,28 @@
+type: object
+title: Ocean AKS Dynamic Volume Size
+description: |
+  Set OS disk size dynamically based on VM vCPU count using `baseSize + vCPU * sizePerResourceUnit`.
+  Requires `osDiskType: Managed`; use instead of `osDiskSizeGB`. The resolved OS disk size cannot exceed 2048 GB.
+required:
+  - baseSize
+  - resource
+  - sizePerResourceUnit
+properties:
+  baseSize:
+    type: integer
+    minimum: 1
+    description: |
+      Initial OS disk size in GB. Must meet the minimum for the selected OS type: 32 GB for Linux or 128 GB for Windows.
+    example: 50
+  resource:
+    type: string
+    description: The resource used to calculate additional OS disk size.
+    enum: [CPU]
+    example: CPU
+  sizePerResourceUnit:
+    type: integer
+    minimum: 1
+    description: |
+      Additional OS disk size in GB per vCPU.
+      For example, with baseSize=50 and sizePerResourceUnit=20, a 2-vCPU VM gets a 90 GB OS disk.
+    example: 20
