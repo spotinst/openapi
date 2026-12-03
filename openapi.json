@@ -62736,7 +62736,13 @@
                           "nodePoolProperties": {
                             "type": "object",
                             "title": "Ocean AKS Node Pool Properties",
-                            "description": "The Ocean Node Pool Properties.\n",
+                            "description": "The Ocean Node Pool Properties. `osDiskSizeGB` and `dynamicVolumeSize` cannot be set together.\n",
+                            "not": {
+                              "required": [
+                                "osDiskSizeGB",
+                                "dynamicVolumeSize"
+                              ]
+                            },
                             "properties": {
                               "maxPodsPerNode": {
                                 "type": "integer",
@@ -62758,6 +62764,9 @@
                                 "maximum": 1023,
                                 "example": 64,
                                 "default": 128
+                              },
+                              "dynamicVolumeSize": {
+                                "$ref": "#/paths/~1ocean~1azure~1np~1virtualNodeGroup~1%7BvirtualNodeGroupId%7D/put/requestBody/content/application~1json/schema/properties/virtualNodeGroup/properties/nodePoolProperties/properties/dynamicVolumeSize"
                               },
                               "osDiskType": {
                                 "type": "string",
@@ -63255,7 +63264,13 @@
                       "nodePoolProperties": {
                         "type": "object",
                         "title": "Ocean AKS Node Pool Properties",
-                        "description": "The Ocean Node Pool Properties.\n",
+                        "description": "The Ocean Node Pool Properties. `osDiskSizeGB` and `dynamicVolumeSize` cannot be set together.\n",
+                        "not": {
+                          "required": [
+                            "osDiskSizeGB",
+                            "dynamicVolumeSize"
+                          ]
+                        },
                         "properties": {
                           "maxPodsPerNode": {
                             "type": "integer",
@@ -63274,6 +63289,38 @@
                             "description": "The size of the OS disk in GB. \nFor Linux OS, the minimum size is 32GB and for Windows OS the minimum is 128GB.\n",
                             "maximum": 1023,
                             "example": 64
+                          },
+                          "dynamicVolumeSize": {
+                            "type": "object",
+                            "title": "Ocean AKS Dynamic Volume Size",
+                            "description": "Set OS disk size dynamically based on VM vCPU count using `baseSize + vCPU * sizePerResourceUnit`.\nRequires `osDiskType: Managed`; use instead of `osDiskSizeGB`. The resolved OS disk size cannot exceed 2048 GB.\n",
+                            "required": [
+                              "baseSize",
+                              "resource",
+                              "sizePerResourceUnit"
+                            ],
+                            "properties": {
+                              "baseSize": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Initial OS disk size in GB. Must meet the minimum for the selected OS type: 32 GB for Linux or 128 GB for Windows.\n",
+                                "example": 50
+                              },
+                              "resource": {
+                                "type": "string",
+                                "description": "The resource used to calculate additional OS disk size.",
+                                "enum": [
+                                  "CPU"
+                                ],
+                                "example": "CPU"
+                              },
+                              "sizePerResourceUnit": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "description": "Additional OS disk size in GB per vCPU.\nFor example, with baseSize=50 and sizePerResourceUnit=20, a 2-vCPU VM gets a 90 GB OS disk.\n",
+                                "example": 20
+                              }
+                            }
                           },
                           "osDiskType": {
                             "type": "string",

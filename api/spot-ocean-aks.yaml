@@ -353,7 +353,7 @@ paths:
                                               - vng-123456
                                             items:
                                               type: string
-                                      - &ref_102
+                                      - &ref_104
                                         type: object
                                         description: |
                                           The Configuration for scheduling automatic upgrades of your cluster to ensure it stays updated with the latest version.
@@ -557,7 +557,11 @@ paths:
                               type: object
                               title: Ocean AKS Node Pool Properties
                               description: |
-                                The Ocean Node Pool Properties.
+                                The Ocean Node Pool Properties. `osDiskSizeGB` and `dynamicVolumeSize` cannot be set together.
+                              not:
+                                required:
+                                  - osDiskSizeGB
+                                  - dynamicVolumeSize
                               properties:
                                 maxPodsPerNode:
                                   type: integer
@@ -581,6 +585,40 @@ paths:
                                   maximum: 1023
                                   example: 64
                                   default: 128
+                                dynamicVolumeSize: &ref_40
+                                  type: object
+                                  title: Ocean AKS Dynamic Volume Size
+                                  description: |
+                                    Set OS disk size dynamically based on VM vCPU count using `baseSize + vCPU * sizePerResourceUnit`.
+                                    Requires `osDiskType: Managed`; use instead of `osDiskSizeGB`. The resolved OS disk size cannot exceed 2048 GB.
+                                  required:
+                                    - baseSize
+                                    - resource
+                                    - sizePerResourceUnit
+                                  properties:
+                                    baseSize:
+                                      type: integer
+                                      minimum: 1
+                                      description: |
+                                        Initial OS disk size in GB. Must meet the minimum for the selected OS type: 32 GB for Linux or 128 GB for Windows.
+                                      example: 50
+                                    resource:
+                                      type: string
+                                      description: The resource used to calculate additional OS disk size.
+                                      enum:
+                                        - CPU
+                                      example: CPU
+                                    sizePerResourceUnit:
+                                      type: integer
+                                      minimum: 1
+                                      description: |
+                                        Additional OS disk size in GB per vCPU.
+                                        For example, with baseSize=50 and sizePerResourceUnit=20, a 2-vCPU VM gets a 90 GB OS disk.
+                                      example: 20
+                                  example: &ref_43
+                                    baseSize: 50
+                                    resource: CPU
+                                    sizePerResourceUnit: 20
                                 osDiskType:
                                   type: string
                                   description: |
@@ -633,7 +671,7 @@ paths:
                                     type: string
                                   example: &ref_3
                                     - /subscriptions/123456-1234-1234-1234-123456789/resourceGroups/ExampleResourceGroup/providers/Microsoft.Network/virtualNetworks/ExampleVirtualNetwork/subnets/default
-                                linuxOSConfig: &ref_40
+                                linuxOSConfig: &ref_41
                                   type: object
                                   title: Ocean AKS Linux OS Config
                                   description: |
@@ -652,10 +690,10 @@ paths:
                                           maximum: 262144
                                       example:
                                         vmMaxMapCount: 79550
-                                  example: &ref_44
+                                  example: &ref_46
                                     sysctls:
                                       vmMaxMapCount: 79550
-                                localDnsProfile: &ref_41
+                                localDnsProfile: &ref_42
                                   type: object
                                   title: Ocean AKS LocalDNS Profile
                                   description: |
@@ -791,6 +829,10 @@ paths:
                                 maxPodsPerNode: 30
                                 enableNodePublicIP: true
                                 osDiskSizeGB: 64
+                                dynamicVolumeSize:
+                                  baseSize: 50
+                                  resource: CPU
+                                  sizePerResourceUnit: 20
                                 osDiskType: Managed
                                 osType: Linux
                                 osSKU: Ubuntu
@@ -1188,7 +1230,7 @@ paths:
                                   vmTypes: *ref_8
                                   gpuTypes:
                                     - *ref_9
-                            scheduling: &ref_45
+                            scheduling: &ref_47
                               type: object
                               description: |
                                 An object used to specify times when the virtual node group will turn off all its node pools. Once the shutdown time will be over, the virtual node group will return to its previous state.
@@ -1216,7 +1258,7 @@ paths:
                                     timeWindows:
                                       - Sat:08:00-Sun:08:00
                                     isEnabled: true
-                              example: &ref_49
+                              example: &ref_51
                                 shutdownHours:
                                   timeWindows:
                                     - Sat:08:00-Sun:08:00
@@ -1233,6 +1275,10 @@ paths:
                               maxPodsPerNode: 30
                               enableNodePublicIP: true
                               osDiskSizeGB: 64
+                              dynamicVolumeSize:
+                                baseSize: 50
+                                resource: CPU
+                                sizePerResourceUnit: 20
                               osDiskType: Managed
                               osType: Linux
                               osSKU: Ubuntu
@@ -1333,6 +1379,10 @@ paths:
                             maxPodsPerNode: 30
                             enableNodePublicIP: true
                             osDiskSizeGB: 64
+                            dynamicVolumeSize:
+                              baseSize: 50
+                              resource: CPU
+                              sizePerResourceUnit: 20
                             osDiskType: Managed
                             osType: Linux
                             osSKU: Ubuntu
@@ -1397,7 +1447,7 @@ paths:
                   - &ref_36
                     type: object
                     allOf:
-                      - &ref_50
+                      - &ref_52
                         type: object
                         properties:
                           request:
@@ -1867,15 +1917,19 @@ paths:
                                 An Array holding Availability Zones, this configures the availability zones the Ocean may launch instances in per VNG.
                               items:
                                 type: string
-                              example: &ref_46
+                              example: &ref_48
                                 - '1'
                                 - '2'
                                 - '3'
-                            nodePoolProperties: &ref_65
+                            nodePoolProperties: &ref_67
                               type: object
                               title: Ocean AKS Node Pool Properties
                               description: |
-                                The Ocean Node Pool Properties.
+                                The Ocean Node Pool Properties. `osDiskSizeGB` and `dynamicVolumeSize` cannot be set together.
+                              not:
+                                required:
+                                  - osDiskSizeGB
+                                  - dynamicVolumeSize
                               properties:
                                 maxPodsPerNode:
                                   type: integer
@@ -1896,6 +1950,7 @@ paths:
                                     For Linux OS, the minimum size is 32GB and for Windows OS the minimum is 128GB.
                                   maximum: 1023
                                   example: 64
+                                dynamicVolumeSize: *ref_40
                                 osDiskType:
                                   type: string
                                   description: |
@@ -1928,7 +1983,7 @@ paths:
                                     The IDs of subnets in an existing VNet into which to assign nodes in the cluster (requires azure network-plugin).
                                   items:
                                     type: string
-                                  example: &ref_42
+                                  example: &ref_44
                                     - /subscriptions/123456-1234-1234-1234-123456789/resourceGroups/ExampleResourceGroup/providers/Microsoft.Network/virtualNetworks/ExampleVirtualNetwork/subnets/default
                                 podSubnetIDs:
                                   type: array
@@ -1936,10 +1991,10 @@ paths:
                                     The IDs of subnets in an existing VNet into which to assign pods in the cluster (requires azure network-plugin).
                                   items:
                                     type: string
-                                  example: &ref_43
+                                  example: &ref_45
                                     - /subscriptions/123456-1234-1234-1234-123456789/resourceGroups/ExampleResourceGroup/providers/Microsoft.Network/virtualNetworks/ExampleVirtualNetwork/subnets/default
-                                linuxOSConfig: *ref_40
-                                localDnsProfile: *ref_41
+                                linuxOSConfig: *ref_41
+                                localDnsProfile: *ref_42
                                 encryptionAtHost:
                                   type: boolean
                                   description: |
@@ -1950,16 +2005,17 @@ paths:
                                     Changing this value requires a roll operation for new nodes to reflect the updated configuration.
                                   example: true
                                   default: false
-                              example: &ref_67
+                              example: &ref_69
                                 maxPodsPerNode: 30
                                 enableNodePublicIP: true
                                 osDiskSizeGB: 64
+                                dynamicVolumeSize: *ref_43
                                 osDiskType: Ephemeral
                                 osSKU: Ubuntu
                                 kubernetesVersion: 1.26
-                                vnetSubnetIDs: *ref_42
-                                podSubnetIDs: *ref_43
-                                linuxOSConfig: *ref_44
+                                vnetSubnetIDs: *ref_44
+                                podSubnetIDs: *ref_45
+                                linuxOSConfig: *ref_46
                                 localDnsProfile: *ref_4
                                 encryptionAtHost: true
                             nodeCountLimits: *ref_19
@@ -1992,7 +2048,7 @@ paths:
                                 * "kubernetes.azure.com/accelerator"
                                 * "kubernetes.azure.com/fips_enabled"
                                 * "kubernetes.azure.com/os-sku"
-                              example: &ref_47
+                              example: &ref_49
                                 key: value
                             taints:
                               type: array
@@ -2020,7 +2076,7 @@ paths:
                                       - PreferNoSchedule
                                       - NoExecute
                                       - PreferNoExecute
-                              example: &ref_48
+                              example: &ref_50
                                 - key: taintKey
                                   value: taintValue
                                   effect: NoSchedule
@@ -2030,7 +2086,7 @@ paths:
                                 A maximum of 20 unique key-value pairs for VM tags in the virtual node group.
                                 Note: Azure has a tag limit of 50 per node pool.
                             vmSizes: *ref_22
-                            scheduling: *ref_45
+                            scheduling: *ref_47
                             restrictScaleDown:
                               type: boolean
                               description: |
@@ -2038,26 +2094,27 @@ paths:
                                 Therefore, Ocean will not scale nodes down unless they are empty.
                               example: false
                           example:
-                            availabilityZones: *ref_46
+                            availabilityZones: *ref_48
                             nodePoolProperties:
                               maxPodsPerNode: 30
                               enableNodePublicIP: true
                               osDiskSizeGB: 64
+                              dynamicVolumeSize: *ref_43
                               osDiskType: Ephemeral
                               osSKU: Ubuntu
                               kubernetesVersion: 1.26
-                              vnetSubnetIDs: *ref_42
-                              podSubnetIDs: *ref_43
-                              linuxOSConfig: *ref_44
+                              vnetSubnetIDs: *ref_44
+                              podSubnetIDs: *ref_45
+                              linuxOSConfig: *ref_46
                               localDnsProfile: *ref_4
                               encryptionAtHost: true
                             nodeCountLimits: *ref_25
                             strategy: *ref_26
                             autoScale: *ref_27
-                            labels: *ref_47
-                            taints: *ref_48
+                            labels: *ref_49
+                            taints: *ref_50
                             vmSizes: *ref_30
-                            scheduling: *ref_49
+                            scheduling: *ref_51
                             restrictScaleDown: false
                       example:
                         name: test
@@ -2066,26 +2123,27 @@ paths:
                         logging: *ref_33
                         health: *ref_34
                         virtualNodeGroupTemplate:
-                          availabilityZones: *ref_46
+                          availabilityZones: *ref_48
                           nodePoolProperties:
                             maxPodsPerNode: 30
                             enableNodePublicIP: true
                             osDiskSizeGB: 64
+                            dynamicVolumeSize: *ref_43
                             osDiskType: Ephemeral
                             osSKU: Ubuntu
                             kubernetesVersion: 1.26
-                            vnetSubnetIDs: *ref_42
-                            podSubnetIDs: *ref_43
-                            linuxOSConfig: *ref_44
+                            vnetSubnetIDs: *ref_44
+                            podSubnetIDs: *ref_45
+                            linuxOSConfig: *ref_46
                             localDnsProfile: *ref_4
                             encryptionAtHost: true
                           nodeCountLimits: *ref_25
                           strategy: *ref_26
                           autoScale: *ref_27
-                          labels: *ref_47
-                          taints: *ref_48
+                          labels: *ref_49
+                          taints: *ref_50
                           vmSizes: *ref_30
-                          scheduling: *ref_49
+                          scheduling: *ref_51
                           restrictScaleDown: false
       responses:
         '200':
@@ -2138,7 +2196,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - *ref_50
+                  - *ref_52
                   - type: object
                     properties:
                       request:
@@ -2164,7 +2222,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - &ref_100
+        - &ref_102
           in: query
           name: resourceGroupName
           example: test-clust_group
@@ -2173,7 +2231,7 @@ paths:
           schema:
             type: string
           required: true
-        - &ref_101
+        - &ref_103
           in: query
           name: aksClusterName
           example: test-cluster
@@ -2280,7 +2338,7 @@ paths:
                                             An Array holding Availability Zones, this configures the availability zones the Ocean may launch instances in per VNG.
                                           items:
                                             type: string
-                                          example: &ref_51
+                                          example: &ref_53
                                             - '1'
                                             - '2'
                                             - '3'
@@ -2314,7 +2372,7 @@ paths:
                                             * "kubernetes.azure.com/accelerator"
                                             * "kubernetes.azure.com/fips_enabled"
                                             * "kubernetes.azure.com/os-sku"
-                                          example: &ref_52
+                                          example: &ref_54
                                             key: value
                                         taints:
                                           type: array
@@ -2342,7 +2400,7 @@ paths:
                                                   - PreferNoSchedule
                                                   - NoExecute
                                                   - PreferNoExecute
-                                          example: &ref_53
+                                          example: &ref_55
                                             - key: taintKey
                                               value: taintValue
                                               effect: NoSchedule
@@ -2357,12 +2415,12 @@ paths:
                                             Therefore, Ocean will not scale nodes down unless they are empty.
                                           example: false
                                       example:
-                                        availabilityZones: *ref_51
+                                        availabilityZones: *ref_53
                                         nodePoolProperties: *ref_24
                                         nodeCountLimits: *ref_25
                                         strategy: *ref_26
-                                        labels: *ref_52
-                                        taints: *ref_53
+                                        labels: *ref_54
+                                        taints: *ref_55
                                         restrictScaleDown: false
                                   example:
                                     id: o-134abcd
@@ -2377,12 +2435,12 @@ paths:
                                     scheduling: *ref_32
                                     health: *ref_34
                                     virtualNodeGroupTemplate:
-                                      availabilityZones: *ref_51
+                                      availabilityZones: *ref_53
                                       nodePoolProperties: *ref_24
                                       nodeCountLimits: *ref_25
                                       strategy: *ref_26
-                                      labels: *ref_52
-                                      taints: *ref_53
+                                      labels: *ref_54
+                                      taints: *ref_55
                                       restrictScaleDown: false
                               example:
                                 cluster:
@@ -2398,12 +2456,12 @@ paths:
                                   scheduling: *ref_32
                                   health: *ref_34
                                   virtualNodeGroupTemplate:
-                                    availabilityZones: *ref_51
+                                    availabilityZones: *ref_53
                                     nodePoolProperties: *ref_24
                                     nodeCountLimits: *ref_25
                                     strategy: *ref_26
-                                    labels: *ref_52
-                                    taints: *ref_53
+                                    labels: *ref_54
+                                    taints: *ref_55
                                     restrictScaleDown: false
                           kind:
                             example: spotinst:ocean:azure:np
@@ -2422,12 +2480,12 @@ paths:
                                 scheduling: *ref_32
                                 health: *ref_34
                                 virtualNodeGroupTemplate:
-                                  availabilityZones: *ref_51
+                                  availabilityZones: *ref_53
                                   nodePoolProperties: *ref_24
                                   nodeCountLimits: *ref_25
                                   strategy: *ref_26
-                                  labels: *ref_52
-                                  taints: *ref_53
+                                  labels: *ref_54
+                                  taints: *ref_55
                                   restrictScaleDown: false
                           kind: spotinst:ocean:azure:np
         '400':
@@ -2481,7 +2539,7 @@ paths:
                     An Array holding Availability Zones, this configures the availability zones the Ocean may launch instances in per VNG.
                   items:
                     type: string
-                  example: &ref_54
+                  example: &ref_56
                     - '1'
                     - '2'
                     - '3'
@@ -2514,7 +2572,7 @@ paths:
                 vngIds:
                   - vng-12345abc
                 preferredLifecycle: Spot
-                availabilityZones: *ref_54
+                availabilityZones: *ref_56
                 adjustment: 2
                 minCoresPerNode: 2
                 minMemoryGiBPerNode: 2
@@ -2568,7 +2626,7 @@ paths:
                                         type: array
                                         items:
                                           type: string
-                                        example: &ref_55
+                                        example: &ref_57
                                           - '1'
                                       lifeCycle:
                                         type: string
@@ -2580,7 +2638,7 @@ paths:
                                       vngId: vng-12345abc
                                       scaleNodePoolName: omnp9e26aa3e
                                       vmSizeName: standard_d2as_v5
-                                      zones: *ref_55
+                                      zones: *ref_57
                                       lifeCycle: Spot
                                       numOfNewScaleNodes: 1
                                 nodesLeftToScale:
@@ -2593,7 +2651,7 @@ paths:
                                   - vngId: vng-12345abc
                                     scaleNodePoolName: omnp9e26aa3e
                                     vmSizeName: standard_d2as_v5
-                                    zones: *ref_55
+                                    zones: *ref_57
                                     lifeCycle: Spot
                                     numOfNewScaleNodes: 1
                                 nodesLeftToScale: 0
@@ -2605,7 +2663,7 @@ paths:
                                 - vngId: vng-12345abc
                                   scaleNodePoolName: omnp9e26aa3e
                                   vmSizeName: standard_d2as_v5
-                                  zones: *ref_55
+                                  zones: *ref_57
                                   lifeCycle: Spot
                                   numOfNewScaleNodes: 1
                               nodesLeftToScale: 0
@@ -2750,7 +2808,7 @@ paths:
                             In case zone 0 is selected together with other availability zones, nodes of zone 0 will be scaled only for workloads that demand it.
                           items:
                             type: string
-                          example: &ref_56
+                          example: &ref_58
                             - '0'
                             - '1'
                             - '2'
@@ -2786,7 +2844,7 @@ paths:
                             * "kubernetes.azure.com/accelerator"
                             * "kubernetes.azure.com/fips_enabled"
                             * "kubernetes.azure.com/os-sku"
-                          example: &ref_57
+                          example: &ref_59
                             key: value
                         taints:
                           type: array
@@ -2814,7 +2872,7 @@ paths:
                                   - PreferNoSchedule
                                   - NoExecute
                                   - PreferNoExecute
-                          example: &ref_58
+                          example: &ref_60
                             - key: taintKey
                               value: taintValue
                               effect: NoSchedule
@@ -2824,7 +2882,7 @@ paths:
                             A maximum of 20 unique key-value pairs for VM tags in the virtual node group.
                             Note: Azure has a tag limit of 50 per node pool.
                         vmSizes: *ref_22
-                        scheduling: *ref_45
+                        scheduling: *ref_47
                         restrictScaleDown:
                           type: boolean
                           description: |
@@ -2834,15 +2892,15 @@ paths:
                       example:
                         name: testVng
                         oceanId: o-134abcd
-                        availabilityZones: *ref_56
+                        availabilityZones: *ref_58
                         nodePoolProperties: *ref_24
                         nodeCountLimits: *ref_25
                         strategy: *ref_26
                         autoScale: *ref_27
-                        labels: *ref_57
-                        taints: *ref_58
+                        labels: *ref_59
+                        taints: *ref_60
                         vmSizes: *ref_30
-                        scheduling: *ref_49
+                        scheduling: *ref_51
                         restrictScaleDown: false
       responses:
         '200':
@@ -2869,7 +2927,7 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: &ref_62
+                            items: &ref_64
                               type: object
                               title: Ocean AKS Virtual Node Group
                               properties:
@@ -2895,7 +2953,7 @@ paths:
                                     An Array holding Availability Zones, this configures the availability zones the Ocean may launch instances in per VNG.
                                   items:
                                     type: string
-                                  example: &ref_59
+                                  example: &ref_61
                                     - '1'
                                     - '2'
                                     - '3'
@@ -2930,7 +2988,7 @@ paths:
                                     * "kubernetes.azure.com/accelerator"
                                     * "kubernetes.azure.com/fips_enabled"
                                     * "kubernetes.azure.com/os-sku"
-                                  example: &ref_60
+                                  example: &ref_62
                                     key: value
                                 taints:
                                   type: array
@@ -2958,7 +3016,7 @@ paths:
                                           - PreferNoSchedule
                                           - NoExecute
                                           - PreferNoExecute
-                                  example: &ref_61
+                                  example: &ref_63
                                     - key: taintKey
                                       value: taintValue
                                       effect: NoSchedule
@@ -2968,7 +3026,7 @@ paths:
                                     A maximum of 20 unique key-value pairs for VM tags in the virtual node group.
                                     Note: Azure has a tag limit of 50 per node pool.
                                 vmSizes: *ref_22
-                                scheduling: *ref_45
+                                scheduling: *ref_47
                                 restrictScaleDown:
                                   type: boolean
                                   description: |
@@ -2989,19 +3047,19 @@ paths:
                                   example: '2021-03-17T15:06:13.000Z'
                                   description: |
                                     A timestamp of the latest Ocean update.
-                              example: &ref_63
+                              example: &ref_65
                                 id: vng-134abcd
                                 name: testVng
                                 oceanId: o-134abcd
-                                availabilityZones: *ref_59
+                                availabilityZones: *ref_61
                                 nodePoolProperties: *ref_24
                                 nodeCountLimits: *ref_25
                                 strategy: *ref_26
                                 autoScale: *ref_27
-                                labels: *ref_60
-                                taints: *ref_61
+                                labels: *ref_62
+                                taints: *ref_63
                                 vmSizes: *ref_30
-                                scheduling: *ref_49
+                                scheduling: *ref_51
                                 restrictScaleDown: false
                                 createdAt: '2021-03-17T08:13:08.000Z'
                                 updatedAt: '2021-03-17T15:06:13.000Z'
@@ -3012,15 +3070,15 @@ paths:
                             - id: vng-134abcd
                               name: testVng
                               oceanId: o-134abcd
-                              availabilityZones: *ref_59
+                              availabilityZones: *ref_61
                               nodePoolProperties: *ref_24
                               nodeCountLimits: *ref_25
                               strategy: *ref_26
                               autoScale: *ref_27
-                              labels: *ref_60
-                              taints: *ref_61
+                              labels: *ref_62
+                              taints: *ref_63
                               vmSizes: *ref_30
-                              scheduling: *ref_49
+                              scheduling: *ref_51
                               restrictScaleDown: false
                               createdAt: '2021-03-17T08:13:08.000Z'
                               updatedAt: '2021-03-17T15:06:13.000Z'
@@ -3036,7 +3094,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - &ref_70
+        - &ref_72
           in: query
           name: oceanId
           schema:
@@ -3070,12 +3128,12 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_62
+                            items: *ref_64
                           kind:
                             example: spotinst:ocean:azure:np:virtualNodeGroup
                         example:
                           items:
-                            - *ref_63
+                            - *ref_65
                           kind: spotinst:ocean:azure:np:virtualNodeGroup
         '400':
           description: Bad Request
@@ -3089,7 +3147,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - &ref_64
+        - &ref_66
           in: path
           name: virtualNodeGroupId
           example: vng-12345abc
@@ -3123,12 +3181,12 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_62
+                            items: *ref_64
                           kind:
                             example: spotinst:ocean:azure:np:virtualNodeGroup
                         example:
                           items:
-                            - *ref_63
+                            - *ref_65
                           kind: spotinst:ocean:azure:np:virtualNodeGroup
         '400':
           description: Bad Request
@@ -3147,7 +3205,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_64
+        - *ref_66
       requestBody:
         required: false
         content:
@@ -3172,11 +3230,11 @@ paths:
                         An Array holding Availability Zones, this configures the availability zones the Ocean may launch instances in per VNG.
                       items:
                         type: string
-                      example: &ref_66
+                      example: &ref_68
                         - '1'
                         - '2'
                         - '3'
-                    nodePoolProperties: *ref_65
+                    nodePoolProperties: *ref_67
                     nodeCountLimits: *ref_19
                     strategy: *ref_20
                     autoScale: *ref_21
@@ -3207,7 +3265,7 @@ paths:
                         * "kubernetes.azure.com/accelerator"
                         * "kubernetes.azure.com/fips_enabled"
                         * "kubernetes.azure.com/os-sku"
-                      example: &ref_68
+                      example: &ref_70
                         key: value
                     taints:
                       type: array
@@ -3235,7 +3293,7 @@ paths:
                               - PreferNoSchedule
                               - NoExecute
                               - PreferNoExecute
-                      example: &ref_69
+                      example: &ref_71
                         - key: taintKey
                           value: taintValue
                           effect: NoSchedule
@@ -3245,7 +3303,7 @@ paths:
                         A maximum of 20 unique key-value pairs for VM tags in the virtual node group.
                         Note: Azure has a tag limit of 50 per node pool.
                     vmSizes: *ref_22
-                    scheduling: *ref_45
+                    scheduling: *ref_47
                     restrictScaleDown:
                       type: boolean
                       description: |
@@ -3254,28 +3312,28 @@ paths:
                       example: false
                   example:
                     name: testVng
-                    availabilityZones: *ref_66
-                    nodePoolProperties: *ref_67
+                    availabilityZones: *ref_68
+                    nodePoolProperties: *ref_69
                     nodeCountLimits: *ref_25
                     strategy: *ref_26
                     autoScale: *ref_27
-                    labels: *ref_68
-                    taints: *ref_69
+                    labels: *ref_70
+                    taints: *ref_71
                     vmSizes: *ref_30
-                    scheduling: *ref_49
+                    scheduling: *ref_51
                     restrictScaleDown: false
               example:
                 virtualNodeGroup:
                   name: testVng
-                  availabilityZones: *ref_66
-                  nodePoolProperties: *ref_67
+                  availabilityZones: *ref_68
+                  nodePoolProperties: *ref_69
                   nodeCountLimits: *ref_25
                   strategy: *ref_26
                   autoScale: *ref_27
-                  labels: *ref_68
-                  taints: *ref_69
+                  labels: *ref_70
+                  taints: *ref_71
                   vmSizes: *ref_30
-                  scheduling: *ref_49
+                  scheduling: *ref_51
                   restrictScaleDown: false
       responses:
         '200':
@@ -3302,12 +3360,12 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_62
+                            items: *ref_64
                           kind:
                             example: spotinst:ocean:azure:np:virtualNodeGroup
                         example:
                           items:
-                            - *ref_63
+                            - *ref_65
                           kind: spotinst:ocean:azure:np:virtualNodeGroup
         '400':
           description: Bad Request
@@ -3320,7 +3378,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_64
+        - *ref_66
       responses:
         '200':
           description: Ocean AKS Virtual Node Group Delete Response
@@ -3328,7 +3386,7 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - *ref_50
+                  - *ref_52
                   - type: object
                     properties:
                       request:
@@ -3354,7 +3412,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_70
+        - *ref_72
         - in: query
           name: nodePoolName
           description: |
@@ -3412,7 +3470,7 @@ paths:
                                         An Array holding Availability Zones, this configures the availability zones the Ocean may launch instances in per VNG.
                                       items:
                                         type: string
-                                      example: &ref_71
+                                      example: &ref_73
                                         - '1'
                                         - '2'
                                         - '3'
@@ -3446,7 +3504,7 @@ paths:
                                         * "kubernetes.azure.com/accelerator"
                                         * "kubernetes.azure.com/fips_enabled"
                                         * "kubernetes.azure.com/os-sku"
-                                      example: &ref_72
+                                      example: &ref_74
                                         key: value
                                     taints:
                                       type: array
@@ -3474,7 +3532,7 @@ paths:
                                               - PreferNoSchedule
                                               - NoExecute
                                               - PreferNoExecute
-                                      example: &ref_73
+                                      example: &ref_75
                                         - key: taintKey
                                           value: taintValue
                                           effect: NoSchedule
@@ -3491,23 +3549,23 @@ paths:
                                   example:
                                     name: testVng
                                     oceanId: o-134abcd
-                                    availabilityZones: *ref_71
+                                    availabilityZones: *ref_73
                                     nodePoolProperties: *ref_24
                                     nodeCountLimits: *ref_25
                                     strategy: *ref_26
-                                    labels: *ref_72
-                                    taints: *ref_73
+                                    labels: *ref_74
+                                    taints: *ref_75
                                     restrictScaleDown: false
                               example:
                                 virtualNodeGroup:
                                   name: testVng
                                   oceanId: o-134abcd
-                                  availabilityZones: *ref_71
+                                  availabilityZones: *ref_73
                                   nodePoolProperties: *ref_24
                                   nodeCountLimits: *ref_25
                                   strategy: *ref_26
-                                  labels: *ref_72
-                                  taints: *ref_73
+                                  labels: *ref_74
+                                  taints: *ref_75
                                   restrictScaleDown: false
                           kind:
                             example: spotinst:ocean:azure:np
@@ -3516,12 +3574,12 @@ paths:
                             - virtualNodeGroup:
                                 name: testVng
                                 oceanId: o-134abcd
-                                availabilityZones: *ref_71
+                                availabilityZones: *ref_73
                                 nodePoolProperties: *ref_24
                                 nodeCountLimits: *ref_25
                                 strategy: *ref_26
-                                labels: *ref_72
-                                taints: *ref_73
+                                labels: *ref_74
+                                taints: *ref_75
                                 restrictScaleDown: false
                           kind: spotinst:ocean:azure:np
         '400':
@@ -3578,7 +3636,7 @@ paths:
                                     A list of the allowed VM sizes that can be launched.
                                   items:
                                     type: string
-                                  example: &ref_74
+                                  example: &ref_76
                                     - standard_d2
                                     - standard_d2_v2
                                     - standard_d2_v3
@@ -3590,13 +3648,13 @@ paths:
                                     The number of allowed VM sizes that can be launched.
                                   example: 5
                               example:
-                                allowedVmSizes: *ref_74
+                                allowedVmSizes: *ref_76
                                 numOfAllowedVmSizes: 5
                           kind:
                             example: spotinst:ocean:azure:k8s:np:virtualNodeGroup:allowedVmSizes
                         example:
                           items:
-                            - allowedVmSizes: *ref_74
+                            - allowedVmSizes: *ref_76
                               numOfAllowedVmSizes: 5
                           kind: spotinst:ocean:azure:k8s:np:virtualNodeGroup:allowedVmSizes
         '400':
@@ -3612,7 +3670,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - &ref_82
+        - &ref_84
           in: path
           name: oceanClusterId
           schema:
@@ -3630,7 +3688,7 @@ paths:
                 - type: object
                   title: Roll
                   allOf:
-                    - &ref_75
+                    - &ref_77
                       type: object
                       properties:
                         batchSizePercentage:
@@ -3638,7 +3696,7 @@ paths:
                           description: |
                             Value as a percent to set the size of a batch in a roll. Valid values are 0-100. In case of null as value, the default value in the backend will be 20%.
                           example: 25
-                    - &ref_76
+                    - &ref_78
                       type: object
                       properties:
                         comment:
@@ -3646,7 +3704,7 @@ paths:
                           description: |
                             Add a comment description for the roll. The comment is limited to 256 chars and optional.
                           example: This is why I deployed my cluster.
-                    - &ref_77
+                    - &ref_79
                       type: object
                       properties:
                         respectPdb:
@@ -3655,7 +3713,7 @@ paths:
                             During the roll, if the parameter is set to true we honor PDB during the nodes replacement.
                           example: false
                           default: true
-                    - &ref_78
+                    - &ref_80
                       type: object
                       properties:
                         respectRestrictScaleDown:
@@ -3664,7 +3722,7 @@ paths:
                             During the roll, if the parameter is set to true we honor Restrict Scale Down label during the nodes replacement.
                           example: true
                           default: false
-                    - &ref_79
+                    - &ref_81
                       type: object
                       properties:
                         batchMinHealthyPercentage:
@@ -3676,11 +3734,11 @@ paths:
                 - type: object
                   title: Roll with node names
                   allOf:
-                    - *ref_75
-                    - *ref_76
                     - *ref_77
                     - *ref_78
                     - *ref_79
+                    - *ref_80
+                    - *ref_81
                     - type: object
                       properties:
                         nodeNames:
@@ -3695,11 +3753,11 @@ paths:
                 - type: object
                   title: Roll with node pool names
                   allOf:
-                    - *ref_75
-                    - *ref_76
                     - *ref_77
                     - *ref_78
                     - *ref_79
+                    - *ref_80
+                    - *ref_81
                     - type: object
                       properties:
                         nodePoolNames:
@@ -3714,11 +3772,11 @@ paths:
                 - type: object
                   title: Roll with virtual node group ids
                   allOf:
-                    - *ref_75
-                    - *ref_76
                     - *ref_77
                     - *ref_78
                     - *ref_79
+                    - *ref_80
+                    - *ref_81
                     - type: object
                       properties:
                         vngIds:
@@ -3757,7 +3815,7 @@ paths:
                             type: array
                             items:
                               allOf:
-                                - &ref_83
+                                - &ref_85
                                   type: object
                                   properties:
                                     id:
@@ -3841,7 +3899,7 @@ paths:
                                                       - NOT_REPLACED_DUE_TO_PDB
                                                       - DID_NOT_REPLACE
                                                       - IN_PROGRESS
-                                              example: &ref_80
+                                              example: &ref_82
                                                 - nodeName: aks-omnpbc2ebdb1-15563275-vmss00000q
                                                   status: REPLACED
                                                 - nodeName: aks-omnpbc2ebdb1-15563275-vmss000008
@@ -3855,11 +3913,11 @@ paths:
                                                 - nodeName: aks-omnp0c85c2c2-26833420-vmss000003
                                                   status: DID_NOT_REPLACE
                                           example:
-                                            rollNodes: *ref_80
-                                      example: &ref_81
+                                            rollNodes: *ref_82
+                                      example: &ref_83
                                         progressPercentage: 0
                                         detailedStatus:
-                                          rollNodes: *ref_80
+                                          rollNodes: *ref_82
                                     respectPdb:
                                       type: boolean
                                       example: true
@@ -3879,7 +3937,7 @@ paths:
                                       description: |
                                         The latest update timestamp of the roll.
                                       example: '2019-03-24T15:46:09.000Z'
-                                  example: &ref_84
+                                  example: &ref_86
                                     id: scr-12345abc
                                     oceanId: o-12e31234
                                     type: manual
@@ -3888,7 +3946,7 @@ paths:
                                     currentBatch: 1
                                     numOfBatches: 2
                                     comment: This is why I deployed my cluster.
-                                    progress: *ref_81
+                                    progress: *ref_83
                                     respectPdb: true
                                     respectRestrictScaleDown: false
                                     batchMinHealthyPercentage: 70
@@ -3931,7 +3989,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
+        - *ref_84
       responses:
         '200':
           description: Ocean AKS Get Cluster Roll Response
@@ -3957,7 +4015,7 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_83
+                            items: *ref_85
                           kind:
                             example: spotinst:ocean:azure:np:roll
                         example:
@@ -3970,7 +4028,7 @@ paths:
                               currentBatch: 1
                               numOfBatches: 2
                               comment: This is why I deployed my cluster.
-                              progress: *ref_81
+                              progress: *ref_83
                               respectPdb: true
                               respectRestrictScaleDown: false
                               batchMinHealthyPercentage: 70
@@ -3990,8 +4048,8 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
-        - &ref_85
+        - *ref_84
+        - &ref_87
           in: path
           name: rollId
           schema:
@@ -4025,12 +4083,12 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_83
+                            items: *ref_85
                           kind:
                             example: spotinst:ocean:azure:np:roll
                         example:
                           items:
-                            - *ref_84
+                            - *ref_86
                           kind: spotinst:ocean:azure:np:roll
         '400':
           description: Bad Request
@@ -4047,8 +4105,8 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
-        - *ref_85
+        - *ref_84
+        - *ref_87
       responses:
         '200':
           description: Ocean AKS STOP Cluster Roll Response
@@ -4076,7 +4134,7 @@ paths:
                             type: array
                             items:
                               allOf:
-                                - *ref_83
+                                - *ref_85
                                 - type: object
                                   properties:
                                     status:
@@ -4188,7 +4246,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
+        - *ref_84
       requestBody:
         required: true
         content:
@@ -4198,7 +4256,7 @@ paths:
                 - type: object
                   title: Migration with node names
                   allOf:
-                    - &ref_86
+                    - &ref_88
                       type: object
                       properties:
                         batchSizePercentage:
@@ -4208,7 +4266,7 @@ paths:
                           minimum: 1
                           maximum: 100
                           example: 25
-                    - &ref_87
+                    - &ref_89
                       type: object
                       properties:
                         comment:
@@ -4216,7 +4274,7 @@ paths:
                           description: |
                             Add a comment description for the migration. The comment is limited to 256 chars and optional.
                           example: This is why I deployed my cluster.
-                    - &ref_88
+                    - &ref_90
                       type: object
                       properties:
                         respectPdb:
@@ -4225,7 +4283,7 @@ paths:
                             During the migration, if the parameter is set to true we honor PDB during the nodes replacement.
                           example: false
                           default: true
-                    - &ref_89
+                    - &ref_91
                       type: object
                       properties:
                         respectRestrictScaleDown:
@@ -4234,7 +4292,7 @@ paths:
                             During the migration, if the parameter is set to true we honor Restrict Scale Down label during the nodes replacement.
                           example: true
                           default: false
-                    - &ref_90
+                    - &ref_92
                       type: object
                       properties:
                         shouldTerminateNodes:
@@ -4242,7 +4300,7 @@ paths:
                           description: |
                             If the parameter is set to true we will terminate the node after the migration has finished successfully. If the parameter is set to false we will leave the nodes.    example: true
                           default: true
-                    - &ref_91
+                    - &ref_93
                       type: object
                       properties:
                         shouldEvictStandalonePods:
@@ -4251,7 +4309,7 @@ paths:
                             If the parameter is set to true we will evict all standalone pods during the migration.
                           example: true
                           default: true
-                    - &ref_92
+                    - &ref_94
                       type: object
                       properties:
                         batchMinHealthyPercentage:
@@ -4276,13 +4334,13 @@ paths:
                 - type: object
                   title: Migration with node pool names
                   allOf:
-                    - *ref_86
-                    - *ref_87
                     - *ref_88
                     - *ref_89
                     - *ref_90
                     - *ref_91
                     - *ref_92
+                    - *ref_93
+                    - *ref_94
                     - type: object
                       properties:
                         nodePoolNames:
@@ -4321,7 +4379,7 @@ paths:
                             type: array
                             items:
                               allOf:
-                                - &ref_96
+                                - &ref_98
                                   type: object
                                   properties:
                                     id:
@@ -4406,7 +4464,7 @@ paths:
                                                           type: string
                                                   runningPods:
                                                     type: integer
-                                              example: &ref_93
+                                              example: &ref_95
                                                 - nodeName: aks-omnpbc2ebdb1-15563275-vmss00000q
                                                   nodePoolName: omnpbc2ebdb1
                                                   status: REPLACED
@@ -4469,7 +4527,7 @@ paths:
                                                       - COMPLETED
                                                       - FAILED
                                                       - PARTIAL_SUCCESS
-                                              example: &ref_94
+                                              example: &ref_96
                                                 - nodePoolName: omnp12340
                                                   newNodes: 2
                                                   vngId: vng-1234
@@ -4481,13 +4539,13 @@ paths:
                                                   vngName: vng2
                                                   status: Completed
                                           example:
-                                            oldNodes: *ref_93
-                                            scaleNodePools: *ref_94
-                                      example: &ref_95
+                                            oldNodes: *ref_95
+                                            scaleNodePools: *ref_96
+                                      example: &ref_97
                                         progressPercentage: 0
                                         detailedStatus:
-                                          oldNodes: *ref_93
-                                          scaleNodePools: *ref_94
+                                          oldNodes: *ref_95
+                                          scaleNodePools: *ref_96
                                     respectPdb:
                                       type: boolean
                                       example: true
@@ -4523,14 +4581,14 @@ paths:
                                       description: |
                                         The completion timestamp of the migration.
                                       example: '2019-03-24T15:46:09.000Z'
-                                  example: &ref_97
+                                  example: &ref_99
                                     id: scr-12345abc
                                     oceanId: o-12e31234
                                     status: COMPLETED
                                     currentBatch: 1
                                     numOfBatches: 2
                                     comment: migration comment.
-                                    migrationProgress: *ref_95
+                                    migrationProgress: *ref_97
                                     respectPdb: true
                                     respectRestrictScaleDown: false
                                     shouldTerminateNodes: true
@@ -4555,7 +4613,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
+        - *ref_84
       responses:
         '200':
           description: Ocean AKS Get Migration Response
@@ -4581,7 +4639,7 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_96
+                            items: *ref_98
                           kind:
                             example: spotinst:azure:ocean:workloadMigration
                         example:
@@ -4592,7 +4650,7 @@ paths:
                               currentBatch: 1
                               numOfBatches: 2
                               comment: migration comment.
-                              migrationProgress: *ref_95
+                              migrationProgress: *ref_97
                               respectPdb: true
                               respectRestrictScaleDown: false
                               shouldTerminateNodes: true
@@ -4616,8 +4674,8 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
-        - &ref_98
+        - *ref_84
+        - &ref_100
           in: path
           name: migrationId
           schema:
@@ -4651,12 +4709,12 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_96
+                            items: *ref_98
                           kind:
                             example: spotinst:azure:ocean:workloadMigration
                         example:
                           items:
-                            - *ref_97
+                            - *ref_99
                           kind: spotinst:azure:ocean:workloadMigration
         '400':
           description: Bad Request
@@ -4673,8 +4731,8 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
-        - *ref_98
+        - *ref_84
+        - *ref_100
       responses:
         '200':
           description: Ocean AKS Stop Migration Response
@@ -4702,7 +4760,7 @@ paths:
                             type: array
                             items:
                               allOf:
-                                - *ref_96
+                                - *ref_98
                                 - type: object
                                   properties:
                                     status:
@@ -4864,7 +4922,7 @@ paths:
                               type: string
                             createdAt:
                               type: string
-                        example: &ref_99
+                        example: &ref_101
                           - message: Ocean o-e0a2bd7c successfully created.
                             severity: INFO
                             createdAt: '2020-10-07T09:51:12.000Z'
@@ -4876,7 +4934,7 @@ paths:
                         code: '200'
                         message: OK
                       kind: spotinst:ocean:azure:k8s:cluster:logs
-                      items: *ref_99
+                      items: *ref_101
                       count: '1'
                 example:
                   request:
@@ -4889,7 +4947,7 @@ paths:
                       code: '200'
                       message: OK
                     kind: spotinst:ocean:azure:k8s:cluster:logs
-                    items: *ref_99
+                    items: *ref_101
                     count: '1'
         '400':
           description: Bad Request
@@ -4904,7 +4962,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
+        - *ref_84
       responses:
         '200':
           description: List of auto upgrade.
@@ -4912,7 +4970,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: &ref_103
+                items: &ref_105
                   type: object
                   properties:
                     oceanId:
@@ -4991,9 +5049,9 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
-        - *ref_100
-        - *ref_101
+        - *ref_84
+        - *ref_102
+        - *ref_103
       requestBody:
         required: true
         content:
@@ -5004,7 +5062,7 @@ paths:
                   required:
                     - upgradeConfig
                   properties:
-                    upgradeConfig: *ref_102
+                    upgradeConfig: *ref_104
       responses:
         '200':
           description: Ocean AKS Create Auto Upgrade
@@ -5032,7 +5090,7 @@ paths:
                             type: array
                             items:
                               allOf:
-                                - *ref_103
+                                - *ref_105
                           kind:
                             example: spotinst:ocean:azure:np:autoUpgrade
                         example:
@@ -5050,7 +5108,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
+        - *ref_84
       requestBody:
         required: true
         content:
@@ -5077,7 +5135,7 @@ paths:
                   description: List of system node pool names to be upgraded.
                   items:
                     type: string
-                    example: &ref_104
+                    example: &ref_106
                       - np1
                       - np2
                   minItems: 1
@@ -5085,9 +5143,9 @@ paths:
                 oceanId: o-12345abc
                 scope: PATCH
                 systemNodePoolNames:
-                  - *ref_104
+                  - *ref_106
       responses:
-        '200': &ref_108
+        '200': &ref_110
           description: Ocean AKS System Node Pool Upgrade Response
           content:
             application/json:
@@ -5125,7 +5183,7 @@ paths:
                                     List of system node pool names that were successfully upgraded.
                                   items:
                                     type: string
-                                  example: &ref_105
+                                  example: &ref_107
                                     - np1
                                     - np2
                                 inProgressNodePoolNames:
@@ -5134,7 +5192,7 @@ paths:
                                     List of system node pool names that are currently in progress of being upgraded.
                                   items:
                                     type: string
-                                  example: &ref_106
+                                  example: &ref_108
                                     - np3
                                 failedNodePoolNames:
                                   type: array
@@ -5142,7 +5200,7 @@ paths:
                                     List of system node pool names that failed to upgrade.
                                   items:
                                     type: string
-                                  example: &ref_107
+                                  example: &ref_109
                                     - np4
                                 newVersion:
                                   type: string
@@ -5151,18 +5209,18 @@ paths:
                                   example: 1.28.3
                               example:
                                 operationId: op-12345abc
-                                upgradedNodePoolNames: *ref_105
-                                inProgressNodePoolNames: *ref_106
-                                failedNodePoolNames: *ref_107
+                                upgradedNodePoolNames: *ref_107
+                                inProgressNodePoolNames: *ref_108
+                                failedNodePoolNames: *ref_109
                                 newVersion: 1.28.3
                           kind:
                             example: spotinst:ocean:azure:np:systemNodePoolUpgrade
                         example:
                           items:
                             - operationId: op-12345abc
-                              upgradedNodePoolNames: *ref_105
-                              inProgressNodePoolNames: *ref_106
-                              failedNodePoolNames: *ref_107
+                              upgradedNodePoolNames: *ref_107
+                              inProgressNodePoolNames: *ref_108
+                              failedNodePoolNames: *ref_109
                               newVersion: 1.28.3
                           kind: spotinst:ocean:azure:np:systemNodePoolUpgrade
         '400':
@@ -5178,7 +5236,7 @@ paths:
         - Ocean AKS
       parameters:
         - *ref_35
-        - *ref_82
+        - *ref_84
         - in: path
           name: systemNodePoolsOperationId
           schema:
@@ -5188,7 +5246,7 @@ paths:
           description: |
             System node pools operation identifier.
       responses:
-        '200': *ref_108
+        '200': *ref_110
         '400':
           description: Bad Request
   /ocean/azure/k8s/cluster/{oceanClusterId}/aggregatedCosts:
@@ -5207,7 +5265,7 @@ paths:
       tags:
         - Ocean AKS
       parameters:
-        - *ref_82
+        - *ref_84
         - *ref_35
       requestBody:
         required: true
@@ -5310,7 +5368,7 @@ paths:
                                   allMatch:
                                     - key: env
                                       value: prod
-                              example: &ref_109
+                              example: &ref_111
                                 - allMatch:
                                     - type: label
                                       key: env
@@ -5324,10 +5382,10 @@ paths:
                                       key: meta.data
                                       operator: exists
                           example:
-                            anyMatch: *ref_109
+                            anyMatch: *ref_111
                       example:
                         conditions:
-                          anyMatch: *ref_109
+                          anyMatch: *ref_111
       responses:
         '200':
           description: Ocean Cluster Aggregated Detailed Costs Response
@@ -6209,7 +6267,7 @@ paths:
       tags:
         - Ocean AKS
       parameters:
-        - *ref_82
+        - *ref_84
         - *ref_35
       requestBody:
         required: true
@@ -6312,7 +6370,7 @@ paths:
                                   allMatch:
                                     - key: env
                                       value: prod
-                              example: &ref_110
+                              example: &ref_112
                                 - allMatch:
                                     - type: label
                                       key: env
@@ -6326,10 +6384,10 @@ paths:
                                       key: meta.data
                                       operator: exists
                           example:
-                            anyMatch: *ref_110
+                            anyMatch: *ref_112
                       example:
                         conditions:
-                          anyMatch: *ref_110
+                          anyMatch: *ref_112
       responses:
         '200':
           description: Ocean Cluster Aggregated Summary Costs Response
@@ -7133,7 +7191,7 @@ paths:
                                     type: string
                                   description: |
                                     Kubernetes labels assigned to this node.
-                                  example: &ref_111
+                                  example: &ref_113
                                     pool-type: default-pool
                                     kubernetes.io/hostname: node-abc123def456
                                 taints:
@@ -7142,7 +7200,7 @@ paths:
                                     type: string
                                   description: |
                                     Kubernetes taints assigned to this node.
-                                  example: &ref_112
+                                  example: &ref_114
                                     - CriticalAddonsOnly=true:NO_SCHEDULE
                                 workloadRequestedMilliCpu:
                                   type: number
@@ -7206,8 +7264,8 @@ paths:
                                 nodeStatus: 'TRUE'
                                 registrationStatus: Registered
                                 createdAt: '2026-01-15T10:30:45.000Z'
-                                labels: *ref_111
-                                taints: *ref_112
+                                labels: *ref_113
+                                taints: *ref_114
                                 workloadRequestedMilliCpu: 0
                                 workloadRequestedMemoryInMiB: 0
                                 workloadRequestedGpu: 0
@@ -7241,8 +7299,8 @@ paths:
                               nodeStatus: 'TRUE'
                               registrationStatus: Registered
                               createdAt: '2026-01-15T10:30:45.000Z'
-                              labels: *ref_111
-                              taints: *ref_112
+                              labels: *ref_113
+                              taints: *ref_114
                               workloadRequestedMilliCpu: 0
                               workloadRequestedMemoryInMiB: 0
                               workloadRequestedGpu: 0
