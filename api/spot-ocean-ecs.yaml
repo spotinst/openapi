@@ -1618,7 +1618,7 @@ paths:
                             Select the region for the Ocean cluster to run in.
                         capacity: *ref_16
                         strategy: *ref_17
-                        compute: &ref_70
+                        compute: &ref_71
                           type: object
                           title: Ocean Compute
                           required:
@@ -1782,7 +1782,7 @@ paths:
                                 performAt: never
                                 timeWindows:
                                   - '[''Sun:02:00-Sun:12:00'', ''Wed:01:01-Fri:02:03'']'
-                          example: &ref_71
+                          example: &ref_72
                             subnetIds:
                               - subnet-1234abcd
                             instanceTypes:
@@ -1905,7 +1905,7 @@ paths:
       parameters:
         - *ref_34
         - *ref_14
-        - &ref_56
+        - &ref_57
           in: query
           name: autoApplyTags
           description: |
@@ -2196,7 +2196,7 @@ paths:
       tags:
         - Ocean ECS
       parameters:
-        - &ref_51
+        - &ref_52
           in: path
           name: oceanClusterId
           schema:
@@ -2206,7 +2206,7 @@ paths:
           description: |
             Identifier of the Ocean cluster.
         - *ref_14
-        - &ref_75
+        - &ref_76
           in: query
           name: fromDate
           schema:
@@ -2214,7 +2214,7 @@ paths:
           required: true
           description: |
             Beginning date value using either the date format "yyyy-mm-dd; 2016-11-20" or ms "1494751821472".
-        - &ref_74
+        - &ref_75
           in: query
           name: toDate
           schema:
@@ -2561,6 +2561,15 @@ paths:
                                 Indicates the threshold of minimum healthy instances in single batch. If the amount of healthy instances in single batch is under the threshold, the cluster roll will fail. If exists, the parameter value will be in range of 1-100. In case of null as value, the default value in the backend will be 50%. Value of param should represent the number in percentage (%) of the batch.
                               example: 100
                               default: 50
+                        - &ref_44
+                          type: object
+                          properties:
+                            reportPartialCompletion:
+                              type: boolean
+                              description: |
+                                When set to true, a roll that ends with a mixed result of successfully and unsuccessfully replaced instances is reported as PARTIALLY_COMPLETED. When set to false, a mixed result is reported as FAILED.
+                              example: true
+                              default: false
                 - type: object
                   title: Roll with instance ids
                   properties:
@@ -2569,7 +2578,8 @@ paths:
                         - *ref_41
                         - *ref_42
                         - *ref_43
-                        - &ref_45
+                        - *ref_44
+                        - &ref_46
                           type: object
                           properties:
                             instanceIds:
@@ -2589,7 +2599,8 @@ paths:
                         - *ref_41
                         - *ref_42
                         - *ref_43
-                        - &ref_48
+                        - *ref_44
+                        - &ref_49
                           type: object
                           properties:
                             launchSpecIds:
@@ -2602,7 +2613,7 @@ paths:
                                 - ols-76694a7d
                                 - ols-56694a76
       responses:
-        '200': &ref_49
+        '200': &ref_50
           description: Ocean ECS Roll Response
           content:
             application/json:
@@ -2619,7 +2630,7 @@ paths:
                             items:
                               oneOf:
                                 - allOf:
-                                    - &ref_46
+                                    - &ref_47
                                       type: object
                                       properties:
                                         id:
@@ -2669,7 +2680,7 @@ paths:
                                                         type: string
                                                       status:
                                                         type: string
-                                                  example: &ref_44
+                                                  example: &ref_45
                                                     - instanceId: i-003a0281a24c01a20
                                                       status: REPLACED
                                                     - instanceId: i-003a0281a24c01a21
@@ -2677,12 +2688,12 @@ paths:
                                                     - instanceId: i-003a0281a24c01a22
                                                       status: COULD_NOT_BE_REPLACED
                                               example:
-                                                oldInstances: *ref_44
+                                                oldInstances: *ref_45
                                           example:
                                             unit: percentage
                                             value: 10
                                             detailedStatus:
-                                              oldInstances: *ref_44
+                                              oldInstances: *ref_45
                                         oceanId:
                                           type: string
                                           example: o-abcd1234
@@ -2703,7 +2714,7 @@ paths:
                                           example: '2019-06-10T15:06:13.000Z'
                                           description: |
                                             The timestamp of the latest roll update.
-                                    - &ref_47
+                                    - &ref_48
                                       type: object
                                       properties:
                                         status:
@@ -2714,17 +2725,20 @@ paths:
                                           enum:
                                             - IN_PROGRESS
                                             - COMPLETED
+                                            - PARTIALLY_COMPLETED
                                             - FAILED
                                             - STOPPED
                                     - *ref_42
                                     - *ref_43
-                                    - *ref_45
-                                - allOf:
+                                    - *ref_44
                                     - *ref_46
+                                - allOf:
                                     - *ref_47
+                                    - *ref_48
                                     - *ref_42
                                     - *ref_43
-                                    - *ref_48
+                                    - *ref_44
+                                    - *ref_49
                           kind:
                             example: spotinst:ocean:aws:ecs:cluster:roll
                         example:
@@ -2742,7 +2756,7 @@ paths:
         - *ref_14
         - *ref_34
       responses:
-        '200': *ref_49
+        '200': *ref_50
         '400':
           description: Bad Request
   /ocean/aws/ecs/cluster/{oceanClusterId}/roll/{ROLL_ID}:
@@ -2756,7 +2770,7 @@ paths:
       parameters:
         - *ref_14
         - *ref_34
-        - &ref_50
+        - &ref_51
           in: path
           name: ROLL_ID
           example: scr-12345abc
@@ -2790,7 +2804,7 @@ paths:
                       example:
                         status: STOPPED
       responses:
-        '200': *ref_49
+        '200': *ref_50
         '400':
           description: Bad Request
     get:
@@ -2803,9 +2817,9 @@ paths:
       parameters:
         - *ref_14
         - *ref_34
-        - *ref_50
+        - *ref_51
       responses:
-        '200': *ref_49
+        '200': *ref_50
         '400':
           description: Bad Request
   /ocean/aws/ecs/cluster/{oceanClusterId}/containerInstances:
@@ -3022,7 +3036,7 @@ paths:
         - Ocean ECS
       parameters:
         - *ref_14
-        - *ref_51
+        - *ref_52
       requestBody:
         required: true
         content:
@@ -3094,7 +3108,7 @@ paths:
                   required:
                     - launchSpec
                   properties:
-                    launchSpec: &ref_53
+                    launchSpec: &ref_54
                       type: object
                       description: |
                         AWS Cluster Virtual Node Group (VNG).
@@ -3128,7 +3142,7 @@ paths:
                             * You can configure VNG with either the imageId or images objects, but not both simultaneously.
                             * For each architecture type (amd64, arm64) only one AMI is allowed.
                             * Valid values: null, or an array with at least one element
-                          items: &ref_57
+                          items: &ref_58
                             type: object
                             title: Image object, containing the id of the image used to launch instances.
                             required:
@@ -3139,7 +3153,7 @@ paths:
                                 description: |
                                   Identifier of the image in AWS. Valid values: any string which is not empty or null.
                                 example: ami-ID
-                            example: &ref_61
+                            example: &ref_62
                               id: ami-ID
                         userData:
                           type: string
@@ -3167,7 +3181,7 @@ paths:
                             When Ocean scales up instances, it takes your preferred types into consideration while maintaining a variety of machine types running for optimized distribution. [Learn More](https://docs.flexera.com/spot/ocean/features/vngs/attributes-and-actions-per-vng?id=preferred-spot-instance-types-per-vng)
                           items:
                             type: string
-                          example: &ref_52
+                          example: &ref_53
                             - c3.2xlarge
                             - c4.2xlarge
                         subnetIds:
@@ -3272,7 +3286,7 @@ paths:
                             example:
                               tagKey: Creator
                               tagValue: John Doe
-                        blockDeviceMappings: &ref_58
+                        blockDeviceMappings: &ref_59
                           type: array
                           description: |
                             Block devices that are exposed to the instance. You can specify virtual devices and EBS volumes. This parameter and rootVolumeSize cannot be in the configuration at the same time. This parameter can be null, but if not null, it must contain at least one block device.
@@ -3362,7 +3376,7 @@ paths:
                                     baseSize: 50
                                     resource: CPU
                                     sizePerResourceUnit: 20
-                            example: &ref_63
+                            example: &ref_64
                               deviceName: /dev/xvda
                               ebs:
                                 throughput: 125
@@ -3381,7 +3395,7 @@ paths:
                           description: |
                             When set to True, the VNG container instances will be treated as if all tasks running have the [restrict-scale-down label](https://docs.flexera.com/spot/ocean/features/labels-and-taints). Therefore, Ocean will not scale down container instances unless they are empty.
                           example: false
-                        instanceMetadataOptions: &ref_59
+                        instanceMetadataOptions: &ref_60
                           type: object
                           title: instanceMetadataOptions
                           required:
@@ -3404,10 +3418,10 @@ paths:
                                 The desired HTTP PUT response hop limit for instance metadata requests.
                                 The larger the number, the further the instance metadata requests can travel.
                               example: 12
-                          example: &ref_64
+                          example: &ref_65
                             httpTokens: optional
                             httpPutResponseHopLimit: 12
-                        scheduling: &ref_60
+                        scheduling: &ref_61
                           type: object
                           description: |
                             An object used to define scheduled tasks such as a manual headroom update.
@@ -3475,7 +3489,7 @@ paths:
                                   isEnabled: true
                                   cronExpression: 0 1 * * *
                                   taskType: manualHeadroomUpdate
-                          example: &ref_65
+                          example: &ref_66
                             tasks:
                               - isEnabled: true
                                 cronExpression: 0 1 * * *
@@ -3506,7 +3520,7 @@ paths:
                           readOnly: true
                           format: date-time
                           example: '2019-06-10T15:06:13.000Z'
-                      example: &ref_54
+                      example: &ref_55
                         id: ols-1234abcd
                         oceanId: o-1234abcd
                         name: mySpecLauncher
@@ -3518,7 +3532,7 @@ paths:
                           - sg1, sg3
                         instanceTypes:
                           - c3.2xlarge, c4.2xlarge
-                        preferredSpotTypes: *ref_52
+                        preferredSpotTypes: *ref_53
                         subnetIds:
                           - subnet-01234566789abcdef, subnet-9876543210ghijkl
                         attributes:
@@ -3584,12 +3598,12 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_53
+                            items: *ref_54
                           kind:
                             example: spotinst:ocean:aws:ecs:launchSpec
                         example:
                           items:
-                            - *ref_54
+                            - *ref_55
                           kind: spotinst:ocean:aws:ecs:launchSpec
         '400':
           description: Bad Request
@@ -3634,12 +3648,12 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_53
+                            items: *ref_54
                           kind:
                             example: spotinst:ocean:aws:ecs:launchSpec
                         example:
                           items:
-                            - *ref_54
+                            - *ref_55
                           kind: spotinst:ocean:aws:ecs:launchSpec
         '400':
           description: Bad Request
@@ -3653,7 +3667,7 @@ paths:
         - Ocean ECS
       parameters:
         - *ref_14
-        - &ref_55
+        - &ref_56
           in: path
           name: launchSpecId
           description: |
@@ -3686,12 +3700,12 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_53
+                            items: *ref_54
                           kind:
                             example: spotinst:ocean:aws:ecs:launchSpec
                         example:
                           items:
-                            - *ref_54
+                            - *ref_55
                           kind: spotinst:ocean:aws:ecs:launchSpec
         '400':
           description: Bad Request
@@ -3704,7 +3718,7 @@ paths:
         - Ocean ECS
       parameters:
         - *ref_14
-        - *ref_55
+        - *ref_56
         - in: query
           name: deleteContainerInstances
           schema:
@@ -3744,8 +3758,8 @@ paths:
         - Ocean ECS
       parameters:
         - *ref_14
-        - *ref_55
         - *ref_56
+        - *ref_57
       requestBody:
         content:
           application/json:
@@ -3754,7 +3768,7 @@ paths:
               required:
                 - launchSpec
               properties:
-                launchSpec: &ref_66
+                launchSpec: &ref_67
                   type: object
                   description: |
                     AWS Cluster Virtual Node Group (VNG).
@@ -3780,7 +3794,7 @@ paths:
                         * You can configure VNG with either the imageId or images objects, but not both simultaneously.
                         * For each architecture type (amd64, arm64) only one AMI is allowed.
                         * Valid values: null, or an array with at least one element
-                      items: *ref_57
+                      items: *ref_58
                     userData:
                       type: string
                       format: byte
@@ -3807,7 +3821,7 @@ paths:
                         When Ocean scales up instances, it takes your preferred types into consideration while maintaining a variety of machine types running for optimized distribution. [Learn More](https://docs.flexera.com/spot/ocean/features/vngs/attributes-and-actions-per-vng?id=preferred-spot-instance-types-per-vng)
                       items:
                         type: string
-                      example: &ref_62
+                      example: &ref_63
                         - c3.2xlarge
                         - c4.2xlarge
                     subnetIds:
@@ -3912,14 +3926,14 @@ paths:
                         example:
                           tagKey: Creator
                           tagValue: John Doe
-                    blockDeviceMappings: *ref_58
+                    blockDeviceMappings: *ref_59
                     restrictScaleDown:
                       type: boolean
                       description: |
                         When set to True, the VNG container instances will be treated as if all tasks running have the [restrict-scale-down label](https://docs.flexera.com/spot/ocean/features/labels-and-taints). Therefore, Ocean will not scale down container instances unless they are empty.
                       example: false
-                    instanceMetadataOptions: *ref_59
-                    scheduling: *ref_60
+                    instanceMetadataOptions: *ref_60
+                    scheduling: *ref_61
                     strategy:
                       type: object
                       description: |
@@ -3946,18 +3960,18 @@ paths:
                       readOnly: true
                       format: date-time
                       example: '2019-06-10T15:06:13.000Z'
-                  example: &ref_67
+                  example: &ref_68
                     id: ols-1234abcd
                     name: mySpecLauncher
                     imageId: img2
                     images:
-                      - *ref_61
+                      - *ref_62
                     userData: dXNlcmJhc2g2NGVuY29kZWQ=
                     securityGroupIds:
                       - sg1, sg3
                     instanceTypes:
                       - c3.2xlarge, c4.2xlarge
-                    preferredSpotTypes: *ref_62
+                    preferredSpotTypes: *ref_63
                     subnetIds:
                       - subnet-01234566789abcdef, subnet-9876543210ghijkl
                     attributes:
@@ -3972,10 +3986,10 @@ paths:
                       - tagKey: Creator
                         tagValue: John Doe
                     blockDeviceMappings:
-                      - *ref_63
+                      - *ref_64
                     restrictScaleDown: false
-                    instanceMetadataOptions: *ref_64
-                    scheduling: *ref_65
+                    instanceMetadataOptions: *ref_65
+                    scheduling: *ref_66
                     strategy:
                       spotPercentage: 70
                     createdAt: '2019-06-03T08:13:08.000Z'
@@ -3986,13 +4000,13 @@ paths:
                   name: mySpecLauncher
                   imageId: img2
                   images:
-                    - *ref_61
+                    - *ref_62
                   userData: dXNlcmJhc2g2NGVuY29kZWQ=
                   securityGroupIds:
                     - sg1, sg3
                   instanceTypes:
                     - c3.2xlarge, c4.2xlarge
-                  preferredSpotTypes: *ref_62
+                  preferredSpotTypes: *ref_63
                   subnetIds:
                     - subnet-01234566789abcdef, subnet-9876543210ghijkl
                   attributes:
@@ -4007,10 +4021,10 @@ paths:
                     - tagKey: Creator
                       tagValue: John Doe
                   blockDeviceMappings:
-                    - *ref_63
+                    - *ref_64
                   restrictScaleDown: false
-                  instanceMetadataOptions: *ref_64
-                  scheduling: *ref_65
+                  instanceMetadataOptions: *ref_65
+                  scheduling: *ref_66
                   strategy:
                     spotPercentage: 70
                   createdAt: '2019-06-03T08:13:08.000Z'
@@ -4040,12 +4054,12 @@ paths:
                         properties:
                           items:
                             type: array
-                            items: *ref_66
+                            items: *ref_67
                           kind:
                             example: spotinst:ocean:aws:ecs:launchSpec
                         example:
                           items:
-                            - *ref_67
+                            - *ref_68
                           kind: spotinst:ocean:aws:ecs:launchSpec
         '400':
           description: Bad Request
@@ -4122,11 +4136,11 @@ paths:
                                         List of Fargate services by their names. Must contain at least one service.
                                       items:
                                         type: string
-                                      example: &ref_68
+                                      example: &ref_69
                                         - service_1
                                         - service_2
                                   example:
-                                    services: *ref_68
+                                    services: *ref_69
                                 simpleNewServiceNames:
                                   type: boolean
                                   description: |
@@ -4138,7 +4152,7 @@ paths:
                                 oceanId: o-fgdfgdf
                                 state: STARTING
                                 config:
-                                  services: *ref_68
+                                  services: *ref_69
                                 simpleNewServiceNames: false
                         example:
                           items:
@@ -4146,7 +4160,7 @@ paths:
                               oceanId: o-fgdfgdf
                               state: STARTING
                               config:
-                                services: *ref_68
+                                services: *ref_69
                               simpleNewServiceNames: false
         '400':
           description: Bad Request
@@ -4189,14 +4203,14 @@ paths:
                                   type: array
                                   items:
                                     type: string
-                                    example: &ref_69
+                                    example: &ref_70
                                       - test_with_1
                                       - test_without
                               example:
                                 ecsClusterName: EcsTestCluster
                                 ecsClusterRegion: us-east-2
                                 serviceNames:
-                                  - *ref_69
+                                  - *ref_70
                           kind:
                             type: string
                             example: spotinst:ocean:aws:ecs:fargateMigration:serviceDiscovery
@@ -4205,7 +4219,7 @@ paths:
                             - ecsClusterName: EcsTestCluster
                               ecsClusterRegion: us-east-2
                               serviceNames:
-                                - *ref_69
+                                - *ref_70
                           kind: spotinst:ocean:aws:ecs:fargateMigration:serviceDiscovery
         '400':
           description: Bad Request
@@ -4393,7 +4407,7 @@ paths:
                                         Select the region for the Ocean cluster to run in.
                                     capacity: *ref_16
                                     strategy: *ref_17
-                                    compute: *ref_70
+                                    compute: *ref_71
                                     scheduling: *ref_26
                                   example:
                                     name: Ocean::my-elastigroup-name
@@ -4402,7 +4416,7 @@ paths:
                                     region: us-east-1
                                     capacity: *ref_29
                                     strategy: *ref_30
-                                    compute: *ref_71
+                                    compute: *ref_72
                                     scheduling: *ref_31
                               example:
                                 cluster:
@@ -4412,7 +4426,7 @@ paths:
                                   region: us-east-1
                                   capacity: *ref_29
                                   strategy: *ref_30
-                                  compute: *ref_71
+                                  compute: *ref_72
                                   scheduling: *ref_31
                           kind:
                             example: spotinst:ocean:aws:ecs
@@ -4425,7 +4439,7 @@ paths:
                                 region: us-east-1
                                 capacity: *ref_29
                                 strategy: *ref_30
-                                compute: *ref_71
+                                compute: *ref_72
                                 scheduling: *ref_31
                           kind: spotinst:ocean:aws:ecs
         '400':
@@ -4447,7 +4461,7 @@ paths:
       tags:
         - Ocean ECS
       parameters:
-        - *ref_51
+        - *ref_52
         - *ref_14
       requestBody:
         required: true
@@ -4534,7 +4548,7 @@ paths:
                                     - key: env
                                       operator: equals
                                       value: dev
-                              example: &ref_72
+                              example: &ref_73
                                 - allMatch:
                                     - key: env
                                       operator: equals
@@ -4545,10 +4559,10 @@ paths:
                                     - key: team
                                       operator: exists
                           example:
-                            anyMatch: *ref_72
+                            anyMatch: *ref_73
                       example:
                         conditions:
-                          anyMatch: *ref_72
+                          anyMatch: *ref_73
       responses:
         '200':
           description: Ocean ECS Cluster Aggregated Detailed Costs Response
@@ -4858,7 +4872,7 @@ paths:
                                                   - name: k8s-events
                                         example:
                                           groupedBy: env
-                                      example: &ref_73
+                                      example: &ref_74
                                         - startTime: '2023-02-01T12:00:00.745Z'
                                           endTime: '2023-02-01T01:00:00.745Z'
                                           summary:
@@ -5056,7 +5070,7 @@ paths:
                                           total: 2000
                                           efsPv:
                                             total: 2000
-                                    detailedCostsByTime: *ref_73
+                                    detailedCostsByTime: *ref_74
                               example:
                                 totalForDuration:
                                   startTime: '2023-02-01T12:00:00.745Z'
@@ -5079,7 +5093,7 @@ paths:
                                         total: 2000
                                         efsPv:
                                           total: 2000
-                                  detailedCostsByTime: *ref_73
+                                  detailedCostsByTime: *ref_74
                           kind:
                             example: ocean:ecs:cluster:aggregatedCosts:detailed
                         example:
@@ -5105,7 +5119,7 @@ paths:
                                       total: 2000
                                       efsPv:
                                         total: 2000
-                                detailedCostsByTime: *ref_73
+                                detailedCostsByTime: *ref_74
                           kind: ocean:ecs:cluster:aggregatedCosts:detailed
         '400':
           description: Bad Request
@@ -5123,8 +5137,8 @@ paths:
         - Ocean ECS
       parameters:
         - *ref_14
-        - *ref_74
         - *ref_75
+        - *ref_76
         - in: query
           name: region
           example: us-east-1
@@ -5234,7 +5248,7 @@ paths:
         - Ocean ECS
       parameters:
         - *ref_14
-        - *ref_55
+        - *ref_56
       requestBody:
         required: true
         content:
