@@ -63,8 +63,11 @@ paths:
     get:
       summary: Get CCO Integration
       description: |
-        Get details for the selected Flexera CCO integration
+        Get details for the selected Flexera CCO integration.
+
+        **Deprecated.** Use the CCO connection token endpoints instead (`/ccoUsageExporter/connectionTokens`).
       operationId: getFlexeraCcoIntegration
+      deprecated: true
       tags:
         - Flexera CCO Integration
       security:
@@ -194,8 +197,11 @@ paths:
     post:
       summary: Create CCO Integration
       description: |
-        Create Flexera CCO integration
+        Create Flexera CCO integration.
+
+        **Deprecated.** Use the CCO connection token endpoints instead (`/ccoUsageExporter/connectionTokens`).
       operationId: createFlexeraCcoIntegration
+      deprecated: true
       tags:
         - Flexera CCO Integration
       security:
@@ -268,7 +274,10 @@ paths:
         Update Flexera CCO integration.
 
         Flexera CCO integration API supports partial updates, allowing specific fields to be updated without sending the entire resource.
+
+        **Deprecated.** Use the CCO connection token endpoints instead (`/ccoUsageExporter/connectionTokens`).
       operationId: updateFlexeraCcoIntegration
+      deprecated: true
       tags:
         - Flexera CCO Integration
       security:
@@ -321,8 +330,11 @@ paths:
     delete:
       summary: Delete CCO Integration
       description: |
-        Delete Flexera CCO integration
+        Delete Flexera CCO integration.
+
+        **Deprecated.** Use the CCO connection token endpoints instead (`/ccoUsageExporter/connectionTokens`).
       operationId: deleteFlexeraCcoIntegration
+      deprecated: true
       tags:
         - Flexera CCO Integration
       security:
@@ -354,6 +366,281 @@ paths:
                             example: true
                             description: |
                               Response is `true` if the Flexera CCO integration was successfully deleted
+                        example:
+                          removed: true
+        '400':
+          description: Bad Request
+  /ccoUsageExporter/connectionTokens:
+    get:
+      summary: List CCO Connection Tokens
+      description: |
+        List the connection tokens of your organization, with the status of each claim.
+      operationId: listCcoConnectionTokens
+      tags:
+        - Flexera CCO Integration
+      security:
+        - authWithoutAccount: []
+      responses:
+        '200':
+          description: List CCO Connection Tokens Response
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - &ref_4
+                    type: object
+                    properties:
+                      request:
+                        type: object
+                        description: |
+                          The original request properties
+                        properties:
+                          id:
+                            type: string
+                            example: 46642c7d-bc29-417d-8ce4-79626f00c63c
+                            description: |
+                              The unique ID associated with this request
+                          url:
+                            type: string
+                            example: /ccoUsageExporter/connectionTokens
+                            description: |
+                              The URL that was used for the request
+                          method:
+                            type: string
+                            description: |
+                              The HTTP **METHOD** used for the request
+                          timestamp:
+                            type: string
+                            example: '2018-11-19T13:49:11.911Z'
+                            description: |
+                              When the request was received by Spot
+                        example:
+                          id: 46642c7d-bc29-417d-8ce4-79626f00c63c
+                          url: /ccoUsageExporter/connectionTokens
+                          timestamp: '2018-11-19T13:49:11.911Z'
+                      response:
+                        type: object
+                        description: |
+                          The response package that includes the status, type, and any relevant data
+                        properties:
+                          status:
+                            type: object
+                            properties:
+                              code:
+                                type: integer
+                                example: 200
+                                description: |
+                                  The HTTP status code associated with this response
+                              message:
+                                type: string
+                                example: OK
+                                description: |
+                                  The HTTP status message associated with the status code
+                            example:
+                              code: 200
+                              message: OK
+                          kind:
+                            type: string
+                            example: mcs:ocean:ccoUsageExporter:connectionToken
+                            description: |
+                              Specifies the data type for each object returned in the response
+                        example:
+                          status:
+                            code: 200
+                            message: OK
+                          kind: mcs:ocean:ccoUsageExporter:connectionToken
+                  - type: object
+                    properties:
+                      request:
+                        type: object
+                        properties:
+                          method:
+                            example: GET
+                        example:
+                          method: GET
+                  - type: object
+                    properties:
+                      response:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            description: |
+                              Array of data objects
+                            items:
+                              allOf:
+                                - &ref_5
+                                  type: object
+                                  properties:
+                                    tokenId:
+                                      type: string
+                                      format: uuid
+                                      description: |
+                                        The ID of the connection token
+                                      example: 3f6c1d2a-8b4e-4c7d-9a1f-2e5b6c7d8e9f
+                                    displayName:
+                                      type: string
+                                      description: |
+                                        The name given to the token when it was created
+                                      example: Production export
+                                    flexeraOrgId:
+                                      type: string
+                                      description: |
+                                        Flexera Organization ID
+                                      example: '9921'
+                                - type: object
+                                  properties:
+                                    claimStatus:
+                                      type: string
+                                      enum:
+                                        - CLAIMED
+                                        - UNCLAIMED
+                                      description: |
+                                        Whether the token has been claimed on the Flexera side
+                                      example: CLAIMED
+                          count:
+                            type: integer
+                            example: 1
+                            description: |
+                              Size of the data object array
+                        example:
+                          count: 1
+        '400':
+          description: Bad Request
+    post:
+      summary: Create CCO Connection Token
+      description: |
+        Create a connection token that links your Spot organization to a Flexera organization.
+
+        The signed token is returned only once, in this response, which is sent with `Cache-Control: no-store`.
+        Store it securely since it cannot be retrieved again.
+      operationId: createCcoConnectionToken
+      tags:
+        - Flexera CCO Integration
+      security:
+        - authWithoutAccount: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - flexeraOrgId
+              properties:
+                flexeraOrgId:
+                  type: string
+                  pattern: ^[0-9]{1,12}$
+                  description: |
+                    Flexera Organization ID
+                  example: '9921'
+                displayName:
+                  type: string
+                  maxLength: 100
+                  description: |
+                    An optional name for the token. Control characters are not allowed.
+                  example: Production export
+              example:
+                flexeraOrgId: '9921'
+                displayName: Production export
+      responses:
+        '200':
+          description: Create CCO Connection Token Response
+          headers:
+            Cache-Control:
+              description: Always `no-store` since the response holds the signed token
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - *ref_4
+                  - type: object
+                    properties:
+                      request:
+                        type: object
+                        properties:
+                          method:
+                            example: POST
+                        example:
+                          method: POST
+                  - type: object
+                    properties:
+                      response:
+                        type: object
+                        properties:
+                          items:
+                            type: array
+                            description: |
+                              The array of data objects
+                            items:
+                              allOf:
+                                - *ref_5
+                                - type: object
+                                  properties:
+                                    token:
+                                      type: string
+                                      description: |
+                                        The signed connection token. Returned only in this response. Treat it as a secret.
+                                      example: eyJhbGciOiJFUzI1NiJ9.eyJ0b2tlbklkIjoiM2Y2YzFkMmEifQ.c2lnbmF0dXJl
+                          count:
+                            type: integer
+                            example: 1
+                            description: |
+                              The size of the data object array
+                        example:
+                          count: 1
+        '400':
+          description: Bad Request
+  /ccoUsageExporter/connectionTokens/{tokenId}:
+    delete:
+      summary: Revoke CCO Connection Token
+      description: |
+        Revoke a connection token of your organization.
+      operationId: revokeCcoConnectionToken
+      tags:
+        - Flexera CCO Integration
+      security:
+        - authWithoutAccount: []
+      parameters:
+        - name: tokenId
+          in: path
+          required: true
+          description: |
+            The ID of the connection token (UUID)
+          schema:
+            type: string
+            format: uuid
+            example: 3f6c1d2a-8b4e-4c7d-9a1f-2e5b6c7d8e9f
+      responses:
+        '200':
+          description: Revoke CCO Connection Token Response
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - *ref_4
+                  - type: object
+                    properties:
+                      request:
+                        type: object
+                        properties:
+                          method:
+                            example: DELETE
+                        example:
+                          method: DELETE
+                  - type: object
+                    properties:
+                      response:
+                        type: object
+                        properties:
+                          removed:
+                            type: boolean
+                            example: true
+                            description: |
+                              Returns `true` if the token was revoked; `false` if there was nothing to revoke
                         example:
                           removed: true
         '400':
